@@ -25,12 +25,16 @@
         <input id="date" type="text" name="date" placeholder="date (yyyy-mm-dd)" />
         <input type="submit" value="Submit" />
       </form>
-      <p>
-        <strong>GET user's exercise log: </strong>
-        <code>GET /api/users/:_id/logs?[from][&amp;to][&amp;limit]</code>
-      </p>
-      <p><strong>[ ]</strong> = optional</p>
-      <p><strong>from, to</strong> = dates (yyyy-mm-dd); <strong>limit</strong> = number</p>
+      <form id="logs-form">
+        <h2>Get user's exercise log</h2>
+        <p><code>GET /api/users/:_id/logs?[from][&amp;to][&amp;limit]</code></p>
+        <p><strong>[ ]</strong> = optional. <strong>from, to</strong> = dates (yyyy-mm-dd); <strong>limit</strong> = number</p>
+        <input id="logs-uid" type="text" placeholder="user _id" required />
+        <input id="logs-from" type="text" placeholder="from (yyyy-mm-dd)" />
+        <input id="logs-to" type="text" placeholder="to (yyyy-mm-dd)" />
+        <input id="logs-limit" type="number" min="1" placeholder="limit" />
+        <input type="submit" value="Submit" />
+      </form>
     </div>
     <script>
       const exerciseForm = document.getElementById("exercise-form");
@@ -40,6 +44,23 @@
         exerciseForm.action = `/api/users/${userId}/exercises`;
 
         exerciseForm.submit();
+      });
+
+      const logsForm = document.getElementById("logs-form");
+
+      logsForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("logs-uid").value.trim();
+        const from = document.getElementById("logs-from").value.trim();
+        const to = document.getElementById("logs-to").value.trim();
+        const limit = document.getElementById("logs-limit").value.trim();
+        const params = new URLSearchParams();
+        if (from) params.set("from", from);
+        if (to) params.set("to", to);
+        if (limit) params.set("limit", limit);
+        const query = params.toString();
+        const url = `/api/users/${encodeURIComponent(id)}/logs${query ? "?" + query : ""}`;
+        window.location.href = url;
       });
     </script>
   </body>
